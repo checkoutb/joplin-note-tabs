@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - None
 
+## [1.5.0] - 2025-11-20
+
+### Changed
+
+- Increase the number of temporary notes to quickly switch between recent notes.
+  - User can set the max number of temporary notes, default is 5.
+
 ## [1.4.0] - 2021-08-10
 
 ### Added

@@ -51,6 +51,7 @@ export class Settings {
   private _pinEditedNotes: boolean = false;
   private _unpinCompletedTodos: boolean = false;
   private _addBehavior: AddBehavior = AddBehavior.Temporary;
+  private __temporaryMaxNumber: number = 5;
   private _unpinBehavior: UnpinBehavior = UnpinBehavior.Keep;
   private _layoutMode: number = LayoutMode.Auto;
   // advanced settings
@@ -109,6 +110,10 @@ export class Settings {
 
   hasAddBehavior(behavior: AddBehavior): boolean {
     return (this._addBehavior === behavior);
+  }
+
+  get _temporaryMaxNumber(): number {
+    return this.__temporaryMaxNumber;
   }
 
   get unpinBehavior(): UnpinBehavior {
@@ -270,6 +275,13 @@ export class Settings {
           '0': 'Temporary',
           '1': 'Pinned'
         }
+      },
+      _temporaryMaxNumber: {
+        value: this.__temporaryMaxNumber,
+        type: SettingItemType.Int,
+        section: 'note.tabs.settings',
+        public: true,
+        label: 'Temporary Note Max Count'
       },
       unpinBehavior: {
         value: UnpinBehavior.Keep,
@@ -452,6 +464,7 @@ export class Settings {
     this._pinEditedNotes = await this.getOrDefault(event, this._pinEditedNotes, 'pinEditedNotes');
     this._unpinCompletedTodos = await this.getOrDefault(event, this._unpinCompletedTodos, 'unpinCompletedTodos');
     this._addBehavior = await this.getOrDefault(event, this._addBehavior, 'addBehavior');
+    this.__temporaryMaxNumber = await this.getOrDefault(event, this.__temporaryMaxNumber, '_temporaryMaxNumber');
     this._unpinBehavior = await this.getOrDefault(event, this._unpinBehavior, 'unpinBehavior');
     this._layoutMode = await this.getOrDefault(event, this._layoutMode, 'layoutMode');
     this._tabHeight = await this.getOrDefault(event, this._tabHeight, 'tabHeight');

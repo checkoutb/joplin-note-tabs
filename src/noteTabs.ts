@@ -51,6 +51,25 @@ export class NoteTabs {
   }
 
   /**
+   * Number of temporary note
+   */
+  get temporaryNumber(): number {
+    let count = 0;
+    for (const note of this.tabs) {
+        if (NoteTabs.isTemporary(note))
+          count++;
+    }
+    return count;
+  }
+
+  /**
+   * Max number of temporary note
+   */
+  get temporaryMaxNumber(): number {
+    return this._settings._temporaryMaxNumber;
+  }
+
+  /**
    * Index of the temporary tab. -1 if not exist.
    */
   get indexOfTemp(): number {
@@ -73,6 +92,15 @@ export class NoteTabs {
    */
   private indexOutOfBounds(index: number): boolean {
     return (index < 0 || index >= this.length);
+  }
+
+  private sortByTypeAndPopRedundantTemp() {
+    // Pinned first, then Temporary
+    // >= ES2019, sort is stable.
+    this.tabs.sort((a, b) => b.type - a.type);
+    if (this.temporaryNumber > this.temporaryMaxNumber) {
+      this.tabs.pop();
+    }
   }
 
   static isTemporary(tab: INoteTab): boolean {
@@ -123,7 +151,13 @@ export class NoteTabs {
     if (index >= 0) {
       this.tabs.splice(index, 0, newTab);
     } else {
-      this.tabs.push(newTab);
+      const firstTempIdx = this.indexOfTemp;
+      if (firstTempIdx === -1) {
+        this.tabs.push(newTab);
+      } else {
+        this.tabs.splice(firstTempIdx, 0, newTab);
+        this.sortByTypeAndPopRedundantTemp();
+      }
     }
     await this.store();
   }
@@ -138,6 +172,8 @@ export class NoteTabs {
     const tab: any = this.tabs[sourceIdx];
     this.tabs.splice(sourceIdx, 1);
     this.tabs.splice((targetIdx == 0 ? 0 : targetIdx), 0, tab);
+    // different type must separate
+    this.sortByTypeAndPopRedundantTemp();
     await this.store();
   }
 
@@ -156,19 +192,25 @@ export class NoteTabs {
     const index = this.indexOf(noteId);
     if (index >= 0) {
       this.tabs[index].type = newType;
+      this.sortByTypeAndPopRedundantTemp();
       await this.store();
     }
   }
 
   /**
-   * Replaces tab at specified index with handled one.
+   * Check if note is temp note  
+   * Move up temp note to be the first note in temp list
    */
-  async replaceTemp(noteId: string) {
+  async moveUpTemp(noteId: string) {
     if (noteId === undefined) return;
 
-    const tempIdx: number = this.indexOfTemp;
-    if (tempIdx >= 0) {
-      this.tabs[tempIdx].id = noteId;
+    const firstTempIdx: number = this.indexOfTemp;
+    const noteIdx: number = this.indexOf(noteId);
+    if (noteIdx > firstTempIdx && firstTempIdx >= 0) {
+      for (let i = noteIdx; i > firstTempIdx; i--) {
+        this.tabs[i].id = this.tabs[i - 1].id;
+      }
+      this.tabs[firstTempIdx].id = noteId;
       await this.store();
     }
   }
