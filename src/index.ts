@@ -30,21 +30,18 @@ joplin.plugins.register({
      * Add note as tab, if not already has one.
      */
     async function addTab(noteId: string) {
-      if (tabs.hasTab(noteId)) return;
+      if (tabs.hasTab(noteId)) {
+        await tabs.moveUpTemp(noteId);
+        return;
+      }
 
       // depending on settings - either add directly as pinned tab
       const addAsPinned: boolean = settings.hasAddBehavior(AddBehavior.Pinned);
       if (addAsPinned) {
         await pinTab(noteId, true);
       } else {
-        // or as temporay tab
-        if (tabs.indexOfTemp >= 0) {
-          // replace existing temporary tab...
-          tabs.replaceTemp(noteId);
-        } else {
-          // or add as new temporary tab at the end
-          await tabs.add(noteId, NoteTabType.Temporary);
-        }
+        // or add as new temporary tab
+        await tabs.add(noteId, NoteTabType.Temporary);
       }
     }
 
